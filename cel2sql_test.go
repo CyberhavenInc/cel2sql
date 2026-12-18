@@ -496,6 +496,31 @@ func TestConvert(t *testing.T) {
 			want: "ARRAY_LENGTH(`string_list`)",
 		},
 		{
+			name: "size_string_method",
+			args: args{source: `nullable_string.size()`},
+			want: "LENGTH(`nullable_string`)",
+		},
+		{
+			name: "size_bytes_method",
+			args: args{source: `nullable_bytes.size()`},
+			want: "LENGTH(`nullable_bytes`)",
+		},
+		{
+			name: "size_list_method",
+			args: args{source: `string_list.size()`},
+			want: "ARRAY_LENGTH(`string_list`)",
+		},
+		{
+			name: "size_list_method_in_comparison",
+			args: args{source: `string_list.size() > 1`},
+			want: "ARRAY_LENGTH(`string_list`) > 1",
+		},
+		{
+			name: "size_filtered_list_method",
+			args: args{source: `string_list.filter(x, x == "a").size() > 1`},
+			want: "ARRAY_LENGTH(ARRAY(SELECT x FROM `string_list` AS x WHERE `x` = \"a\")) > 1",
+		},
+		{
 			name:   "inplace_array_exists",
 			args:   args{source: `["foo", "bar"].exists(x, x == "foo")`},
 			want:   "EXISTS (SELECT * FROM UNNEST([\"foo\", \"bar\"]) AS x WHERE `x` = \"foo\")",
