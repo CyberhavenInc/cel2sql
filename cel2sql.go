@@ -654,7 +654,18 @@ func (con *Converter) visitCallFunc(expr *exprpb.Expr) error {
 	sqlFun, ok := standardSQLFunctions[fun]
 	if !ok {
 		if fun == overloads.Size {
-			argType := con.GetType(args[0])
+			// size() may be called as a method (x.size(): operand is target, no args)
+			// or as a function (size(x): operand is args[0]).
+			var sizeOperand *exprpb.Expr
+			switch {
+			case target != nil:
+				sizeOperand = target
+			case len(args) > 0:
+				sizeOperand = args[0]
+			default:
+				return fmt.Errorf("size() requires an operand")
+			}
+			argType := con.GetType(sizeOperand)
 			switch {
 			case IsStringType(argType), IsBytesType(argType):
 				sqlFun = "LENGTH"
